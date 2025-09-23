@@ -225,7 +225,7 @@ export default function JSONFormatter() {
     if (!processedData) return
 
     const content = formatOutput(processedData)
-    const filename = outputFormat === 'markdown' ? 'analysis-report.md' : 'processed-data.json'
+    const filename = outputFormat === 'markdown' ? 'analysis-report.md' : 'code-smells-data.json'
 
     const blob = new Blob([content], {
       type: outputFormat === 'markdown' ? 'text/markdown' : 'application/json'
@@ -244,7 +244,7 @@ export default function JSONFormatter() {
   return (
     <>
       <Head>
-        <title>JSON Data Formatter & Analyzer</title>
+        <title>Code Smells Data Formatter & Analyzer</title>
         <meta name="description" content="Process and format JSON arrays with intelligent path cleaning and data transformation" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>

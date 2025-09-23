@@ -7,8 +7,7 @@ export default function JSONFormatter() {
   const [processedData, setProcessedData] = useState(null)
   const [error, setError] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
-  const [groupByPath, setGroupByPath] = useState(false)
-  const [outputFormat, setOutputFormat] = useState('json')
+  const [groupByPath, setGroupByPath] = useState(true)
   const [stats, setStats] = useState({ total: 0, groups: 0 })
 
   // Sample data for demonstration
@@ -156,38 +155,7 @@ export default function JSONFormatter() {
   // Format output for display
   const formatOutput = (data) => {
     if (!data) return ''
-
-    switch (outputFormat) {
-      case 'json':
-        return JSON.stringify(data, null, 2)
-      case 'array':
-        return `[\n${JSON.stringify(data, null, 2).slice(1, -1)}\n]`
-      case 'markdown':
-        if (groupByPath) {
-          let md = '# Code Analysis Report\n\n'
-          md += `**Total Issues:** ${stats.total}\n`
-          md += `**Files Affected:** ${stats.groups}\n\n`
-
-          Object.entries(data).forEach(([path, issues]) => {
-            md += `## ${path}\n\n`
-            issues.forEach((issue, index) => {
-              md += `${index + 1}. **Line ${issue.lineNumber}**: ${issue.message}\n`
-            })
-            md += '\n'
-          })
-          return md
-        } else {
-          let md = '# Code Analysis Report\n\n'
-          md += `**Total Issues:** ${stats.total}\n\n`
-
-          data.forEach((issue, index) => {
-            md += `${index + 1}. **${issue.path}** (Line ${issue.lineNumber}): ${issue.message}\n`
-          })
-          return md
-        }
-      default:
-        return JSON.stringify(data, null, 2)
-    }
+    return JSON.stringify(data, null, 2)
   }
 
   // Copy to clipboard
@@ -215,10 +183,10 @@ export default function JSONFormatter() {
     if (!processedData) return
 
     const content = formatOutput(processedData)
-    const filename = outputFormat === 'markdown' ? 'analysis-report.md' : 'processed-data.json'
+    const filename = 'code-smells-data.json'
 
     const blob = new Blob([content], {
-      type: outputFormat === 'markdown' ? 'text/markdown' : 'application/json'
+      type: 'application/json'
     })
     const url = URL.createObjectURL(blob)
 
@@ -234,7 +202,7 @@ export default function JSONFormatter() {
   return (
     <>
       <Head>
-        <title>JSON Data Formatter & Analyzer</title>
+        <title>Code Smells Data Formatter & Analyzer</title>
         <meta name="description" content="Process and format JSON arrays with intelligent path cleaning and grouping functionality" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
@@ -304,27 +272,6 @@ export default function JSONFormatter() {
                 </label>
               </div>
 
-              {/* Output Format */}
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Output Format
-                </label>
-                <div className="flex gap-2">
-                  {['json', 'array', 'markdown'].map((format) => (
-                    <button
-                      key={format}
-                      onClick={() => setOutputFormat(format)}
-                      className={`px-4 py-2 rounded-xl shadow-lg transition-colors duration-200 capitalize ${
-                        outputFormat === format
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                      }`}
-                    >
-                      {format}
-                    </button>
-                  ))}
-                </div>
-              </div>
 
               {/* Statistics */}
               <div className="bg-gray-700 rounded-xl p-4">
