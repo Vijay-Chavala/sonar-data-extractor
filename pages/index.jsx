@@ -12,7 +12,6 @@ export default function SonarDataExtractor() {
   const [error, setError] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [groupByPath, setGroupByPath] = useState(true)
-  const [groupByPath, setGroupByPath] = useState(false)
   const [stats, setStats] = useState({ total: 0, groups: 0 })
 
   // Code Duplications state
@@ -314,11 +313,9 @@ export default function SonarDataExtractor() {
     if (!processedData) return
 
     const content = formatOutput(processedData)
-    const filename = 'code-smells-data.json'
-    const filename = 'processed-data.json'
+    const filename = 'sonar-data.json'
 
     const blob = new Blob([content], {
-      type: 'application/json'
       type: 'application/json'
     })
     const url = URL.createObjectURL(blob)
@@ -335,7 +332,7 @@ export default function SonarDataExtractor() {
   return (
     <>
       <Head>
-        <title>Code Smells Data Formatter & Analyzer</title>
+        <title>Sonar Data Extractor</title>
         <meta name="description" content="Process and format JSON arrays with intelligent path cleaning and grouping functionality" />
         <title>SonarQube Data Extractor</title>
         <meta name="description" content="Extract and transform SonarQube data for code smells and duplications analysis" />
@@ -348,7 +345,7 @@ export default function SonarDataExtractor() {
         {/* Header */}
         <header className="bg-gray-800 border-b border-gray-700 px-6 py-4 shadow-lg">
           <h1 className="text-2xl font-bold text-blue-400">SonarQube Data Extractor</h1>
-          <p className="text-gray-400 mt-1">Extract and transform SonarQube data for code analysis</p>
+          <p className="text-gray-400 mt-1">Extract and transform SonarQube data for code smells and duplications analysis</p>
         </header>
 
         {/* Tab Navigation */}
@@ -362,7 +359,7 @@ export default function SonarDataExtractor() {
                   : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700'
               }`}
             >
-              Code Smells Extractor
+              Code Smells
             </button>
             <button
               onClick={() => setActiveTab('duplications')}
@@ -372,7 +369,7 @@ export default function SonarDataExtractor() {
                   : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700'
               }`}
             >
-              Code Duplications Extractor
+              Code Duplications
             </button>
           </div>
         </div>
