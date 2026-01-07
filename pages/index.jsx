@@ -11,6 +11,7 @@ export default function SonarDataExtractor() {
   const [processedData, setProcessedData] = useState(null)
   const [error, setError] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
+  const [groupByPath, setGroupByPath] = useState(true)
   const [groupByPath, setGroupByPath] = useState(false)
   const [stats, setStats] = useState({ total: 0, groups: 0 })
 
@@ -285,6 +286,7 @@ export default function SonarDataExtractor() {
   const formatOutput = (data) => {
     if (!data) return ''
     return JSON.stringify(data, null, 2)
+    return JSON.stringify(data, null, 2)
   }
 
   // Copy to clipboard
@@ -312,9 +314,11 @@ export default function SonarDataExtractor() {
     if (!processedData) return
 
     const content = formatOutput(processedData)
+    const filename = 'code-smells-data.json'
     const filename = 'processed-data.json'
 
     const blob = new Blob([content], {
+      type: 'application/json'
       type: 'application/json'
     })
     const url = URL.createObjectURL(blob)
@@ -331,6 +335,8 @@ export default function SonarDataExtractor() {
   return (
     <>
       <Head>
+        <title>Code Smells Data Formatter & Analyzer</title>
+        <meta name="description" content="Process and format JSON arrays with intelligent path cleaning and grouping functionality" />
         <title>SonarQube Data Extractor</title>
         <meta name="description" content="Extract and transform SonarQube data for code smells and duplications analysis" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
