@@ -2,7 +2,6 @@
   "name": "sonar-data-extractor",
   "version": "1.0.0",
   "description": "SonarQube Data Transformer(Code Smells and Duplications)",
-  "main": "index.jsx",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -54,15 +54,16 @@ export function parseSonarDuplications(sonarResponse) {
         continue
       }
 
-      // Get file path from files object
-      const fileRef = sonarResponse.files?.[block._ref]
+      // Get file path from files object (support numeric or string _ref)
+      const refKey = String(block._ref)
+      const fileRef = sonarResponse.files?.[refKey]
       if (!fileRef || !fileRef.name) {
         continue
       }
 
       // Calculate line range: from to (from + size)
       const to = block.from + block.size
-      const lines = `${block.from} – ${to}`
+      const lines = `${block.from}-${to}`
 
       result.push({
         path: fileRef.name,
@@ -115,7 +116,7 @@ export function transformSonarData(inputData) {
       continue
     }
     
-    const filePath = item.path
+    const filePath = item.path ?? ''
     const duplicatedBlocks = []
     
     // Check if we have detailed duplication information
@@ -124,8 +125,9 @@ export function transformSonarData(inputData) {
       for (const duplication of item.duplications) {
         const mainFileRangeBlock = duplication.blocks?.[0]
         if (!mainFileRangeBlock) continue
-          
-        const mainLines = `${mainFileRangeBlock.from}-${mainFileRangeBlock.to}`
+
+        const mainTo = mainFileRangeBlock.to ?? mainFileRangeBlock.from + (mainFileRangeBlock.size ?? 0)
+        const mainLines = `${mainFileRangeBlock.from}-${mainTo}`
         const duplicatedBy = []
         
         for (const dupFile of duplication.duplicatedFiles || []) {
@@ -135,7 +137,10 @@ export function transformSonarData(inputData) {
           // Handle multiple blocks for the same file
           const dupFileBlocks = dupFile.blocks || []
           if (dupFileBlocks.length > 0) {
-            const linesArray = dupFileBlocks.map(block => `${block.from}-${block.to}`)
+            const linesArray = dupFileBlocks.map(block => {
+              const blockTo = block.to ?? block.from + (block.size ?? 0)
+              return `${block.from}-${blockTo}`
+            })
             const linesString = linesArray.join(', ')
             
             duplicatedBy.push({
