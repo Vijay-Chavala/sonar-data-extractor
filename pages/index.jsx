@@ -2,6 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react'
 import Head from 'next/head'
 import { transformSonarData, cleanPath, parseSonarDuplications } from '../utils/sonarDuplicationsParser'
 import { copyTextToClipboard, downloadAsFile } from '../utils/clipboard'
+
+const APP_TITLE = 'SonarQube Data Extractor'
+const APP_DESCRIPTION = 'Extract and transform SonarQube data for code smells and duplications analysis'
 import { SAMPLE_SMELLS_DATA, EXAMPLE_DUPLICATIONS_INPUT_STRING } from '../constants/sampleData'
 import { MAX_INPUT_LENGTH, INPUT_SIZE_ERROR_MESSAGE } from '../constants/limits'
 import CodeSmellsPanel from '../components/CodeSmellsPanel'
@@ -202,11 +205,20 @@ export default function SonarDataExtractor() {
   return (
     <>
       <Head>
-        <title>SonarQube Data Extractor</title>
-        <meta name="description" content="Extract and transform SonarQube data for code smells and duplications analysis" />
+        <title>{APP_TITLE}</title>
+        <meta name="description" content={APP_DESCRIPTION} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" type="image/png" href="/favicon.png" />
-        <link rel="alternate icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" href="/favicon.png" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={APP_TITLE} />
+        <meta property="og:description" content={APP_DESCRIPTION} />
+        <meta property="og:image" content="/favicon.png" />
+        <meta property="og:image:type" content="image/png" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content={APP_TITLE} />
+        <meta name="twitter:description" content={APP_DESCRIPTION} />
+        <meta name="twitter:image" content="/favicon.png" />
       </Head>
 
       <div className="h-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100 font-sans">
