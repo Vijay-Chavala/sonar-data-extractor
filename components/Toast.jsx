@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react'
 
 const variants = {
-  success: 'bg-green-800/95 border-green-600 text-green-100',
-  error: 'bg-red-900/95 border-red-700 text-red-100',
-  info: 'bg-gray-700/95 border-gray-600 text-gray-100'
+  success: 'bg-green-900/90 border-green-600/60 text-green-100 shadow-lg',
+  error: 'bg-red-900/95 border-red-700/80 text-red-100 shadow-lg',
+  info: 'bg-slate-800/95 border-slate-600/80 text-slate-100 shadow-lg'
 }
 
 function Toast({ message, variant = 'success', duration = 2500, onDismiss }) {
@@ -42,18 +42,18 @@ function Toast({ message, variant = 'success', duration = 2500, onDismiss }) {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl border shadow-lg backdrop-blur-sm transition-all duration-250 ease-out ${variantClass} ${
+      className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl border backdrop-blur-sm transition-all duration-250 ease-out ${variantClass} ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
       }`}
     >
       <span className="flex items-center gap-2 text-sm font-medium">
         {variant === 'success' && (
-          <svg className="w-5 h-5 flex-shrink-0 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-5 h-5 flex-shrink-0 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         )}
         {variant === 'error' && (
-          <svg className="w-5 h-5 flex-shrink-0 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-5 h-5 flex-shrink-0 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         )}

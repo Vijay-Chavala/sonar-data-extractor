@@ -9,10 +9,8 @@ import DuplicationsPanel from '../components/DuplicationsPanel'
 import Toast from '../components/Toast'
 
 export default function SonarDataExtractor() {
-  // Tab state
   const [activeTab, setActiveTab] = useState('smells')
-  
-  // Code Smells state
+
   const [inputData, setInputData] = useState('')
   const [processedData, setProcessedData] = useState(null)
   const [error, setError] = useState('')
@@ -20,13 +18,10 @@ export default function SonarDataExtractor() {
   const [groupByPath, setGroupByPath] = useState(true)
   const [stats, setStats] = useState({ total: 0, groups: 0 })
 
-  // Code Duplications state
   const [duplicationsInput, setDuplicationsInput] = useState('')
   const [duplicationsOutput, setDuplicationsOutput] = useState('')
   const [duplicationsError, setDuplicationsError] = useState('')
   const [duplicationsStatus, setDuplicationsStatus] = useState('')
-  const [hasLoadedExample, setHasLoadedExample] = useState(false)
-  const [userClearedData, setUserClearedData] = useState(false)
   const [toast, setToast] = useState({ message: '', variant: 'success' })
   const [isProcessingDuplications, setIsProcessingDuplications] = useState(false)
 
@@ -38,7 +33,6 @@ export default function SonarDataExtractor() {
     setToast((prev) => ({ ...prev, message: '' }))
   }, [])
 
-  // Data processing function
   const processData = useCallback(() => {
     setIsProcessing(true)
     setError('')
@@ -64,7 +58,6 @@ export default function SonarDataExtractor() {
         throw new Error('Input must be a JSON array.')
       }
 
-      // Filter and transform data
       const filteredData = parsedData.map(item => ({
         message: item.message || '',
         path: cleanPath(item.component || item.path || ''),
@@ -75,7 +68,6 @@ export default function SonarDataExtractor() {
       const newStats = { total: filteredData.length, groups: 0 }
 
       if (groupByPath) {
-        // Group by path
         const grouped = {}
         filteredData.forEach(item => {
           const path = item.path || 'unknown'
@@ -90,7 +82,6 @@ export default function SonarDataExtractor() {
         result = grouped
         newStats.groups = Object.keys(grouped).length
       } else {
-        // Return filtered data as single array
         result = filteredData
       }
 
@@ -106,13 +97,11 @@ export default function SonarDataExtractor() {
     }
   }, [inputData, groupByPath])
 
-  // Auto-process when input changes
   useEffect(() => {
     const timeoutId = setTimeout(processData, 500)
     return () => clearTimeout(timeoutId)
   }, [processData])
 
-  // Process duplications data
   const processDuplicationsData = useCallback(() => {
     setDuplicationsError('')
     setDuplicationsStatus('')
@@ -134,18 +123,15 @@ export default function SonarDataExtractor() {
       }
 
       const parsedData = JSON.parse(duplicationsInput)
-      
-      // Check if the input has the new format (with duplications and files)
+
       if (parsedData.duplications && parsedData.files) {
-        // Use the new parseSonarDuplications function
         const transformedData = parseSonarDuplications(parsedData)
         setDuplicationsOutput(JSON.stringify(transformedData, null, 2))
       } else {
-        // Fall back to the legacy transformSonarData function
         const transformedData = transformSonarData(parsedData)
         setDuplicationsOutput(JSON.stringify(transformedData, null, 2))
       }
-      
+
       setDuplicationsStatus('Transformation complete.')
     } catch (err) {
       setDuplicationsError(err.message || 'Invalid JSON format.')
@@ -156,26 +142,15 @@ export default function SonarDataExtractor() {
     }
   }, [duplicationsInput])
 
-  // Auto-process duplications when input changes (debounced)
   useEffect(() => {
     const timeoutId = setTimeout(processDuplicationsData, 300)
     return () => clearTimeout(timeoutId)
   }, [processDuplicationsData])
 
-  // Load example duplications data on first visit to duplications tab
-  useEffect(() => {
-    if (activeTab === 'duplications' && !hasLoadedExample && !duplicationsInput && !userClearedData) {
-      setDuplicationsInput(EXAMPLE_DUPLICATIONS_INPUT_STRING)
-      setHasLoadedExample(true)
-    }
-  }, [activeTab, hasLoadedExample, duplicationsInput, userClearedData])
-
-  // Load sample data
   const loadSampleData = () => {
     setInputData(JSON.stringify(SAMPLE_SMELLS_DATA, null, 2))
   }
 
-  // Clear all data
   const clearAll = () => {
     setInputData('')
     setProcessedData(null)
@@ -183,43 +158,34 @@ export default function SonarDataExtractor() {
     setStats({ total: 0, groups: 0 })
   }
 
-  // Load example duplications data
   const loadExampleDuplications = () => {
     setDuplicationsInput(EXAMPLE_DUPLICATIONS_INPUT_STRING)
-    setUserClearedData(false)
   }
 
-  // Clear duplications data
   const clearDuplications = () => {
     setDuplicationsInput('')
     setDuplicationsOutput('')
     setDuplicationsError('')
     setDuplicationsStatus('')
-    setHasLoadedExample(false)
-    setUserClearedData(true)
   }
 
-  // Copy duplications output to clipboard
   const copyDuplicationsToClipboard = async () => {
     if (!duplicationsOutput) return
     const ok = await copyTextToClipboard(duplicationsOutput)
     if (ok) showToast('Copied to clipboard.')
   }
 
-  // Download duplications output as file
   const downloadDuplicationsFile = () => {
     if (!duplicationsOutput) return
     downloadAsFile(duplicationsOutput, 'duplications-data.json')
     showToast('File downloaded.')
   }
 
-  // Format output for display (always JSON)
   const formatOutput = (data) => {
     if (!data) return ''
     return JSON.stringify(data, null, 2)
   }
 
-  // Copy to clipboard
   const copyToClipboard = async () => {
     if (!processedData) return
     const text = formatOutput(processedData)
@@ -227,7 +193,6 @@ export default function SonarDataExtractor() {
     if (ok) showToast('Copied to clipboard.')
   }
 
-  // Download as file
   const downloadFile = () => {
     if (!processedData) return
     downloadAsFile(formatOutput(processedData), 'sonar-data.json')
@@ -244,42 +209,78 @@ export default function SonarDataExtractor() {
         <link rel="alternate icon" href="/favicon.ico" />
       </Head>
 
-      <div className="h-screen overflow-hidden flex flex-col bg-gray-900 text-gray-100">
-        {/* Header */}
-        <header className="flex-shrink-0 bg-gray-800 border-b border-gray-700 px-6 py-4 shadow-lg">
-          <h1 className="text-2xl font-bold text-blue-400">SonarQube Data Extractor</h1>
-          <p className="text-gray-400 mt-1">Extract and transform SonarQube data for code smells and duplications analysis</p>
+      <div className="h-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100 font-sans">
+        <header className="flex-shrink-0 bg-slate-900/95 border-b border-slate-700/80 px-6 py-4 shadow-panel backdrop-blur-sm animate-fade-in">
+          <div className="flex items-center gap-3">
+            <img
+              src="/favicon.png"
+              alt=""
+              width={40}
+              height={40}
+              className="flex-shrink-0"
+              aria-hidden
+            />
+            <div>
+              <h1 className="text-2xl font-bold text-sky-400 tracking-tight">
+                SonarQube Data Extractor
+              </h1>
+              <p className="text-slate-400 mt-1 text-sm">
+                Extract and transform SonarQube data for code smells and duplications analysis
+              </p>
+            </div>
+          </div>
         </header>
 
-        {/* Tab Navigation */}
-        <div className="flex-shrink-0 bg-gray-800 border-b border-gray-700 px-6">
-          <div className="flex space-x-1">
+        <div className="flex-shrink-0 bg-slate-900/80 border-b border-slate-700/80 px-6 backdrop-blur-sm">
+          <div className="flex gap-1" role="tablist" aria-label="Section tabs">
             <button
+              role="tab"
+              aria-selected={activeTab === 'smells'}
+              aria-controls="panel-smells"
+              id="tab-smells"
               onClick={() => setActiveTab('smells')}
-              className={`px-6 py-3 text-sm font-medium rounded-t-lg transition-all duration-300 ease-out ${
+              className={`relative px-6 py-3.5 text-sm font-medium rounded-t-lg transition-all duration-200 ease-out ${
                 activeTab === 'smells'
-                  ? 'bg-gray-900 text-blue-400 border-b-2 border-blue-400'
-                  : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700'
+                  ? 'text-sky-400'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
               }`}
             >
               Code Smells
+              {activeTab === 'smells' && (
+                <span
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-sky-500 rounded-full origin-left animate-tab-slide"
+                  aria-hidden
+                />
+              )}
             </button>
             <button
+              role="tab"
+              aria-selected={activeTab === 'duplications'}
+              aria-controls="panel-duplications"
+              id="tab-duplications"
               onClick={() => setActiveTab('duplications')}
-              className={`px-6 py-3 text-sm font-medium rounded-t-lg transition-all duration-300 ease-out ${
+              className={`relative px-6 py-3.5 text-sm font-medium rounded-t-lg transition-all duration-200 ease-out ${
                 activeTab === 'duplications'
-                  ? 'bg-gray-900 text-blue-400 border-b-2 border-blue-400'
-                  : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700'
+                  ? 'text-sky-400'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
               }`}
             >
               Code Duplications
+              {activeTab === 'duplications' && (
+                <span
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-sky-500 rounded-full origin-left animate-tab-slide"
+                  aria-hidden
+                />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Main Content - both panels mounted for smooth crossfade */}
         <main className="relative flex-1 min-h-0 overflow-hidden">
           <div
+            id="panel-smells"
+            role="tabpanel"
+            aria-labelledby="tab-smells"
             className={`absolute inset-0 flex flex-col lg:flex-row overflow-hidden transition-opacity duration-300 ease-out ${
               activeTab === 'smells' ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
             }`}
@@ -302,6 +303,9 @@ export default function SonarDataExtractor() {
             />
           </div>
           <div
+            id="panel-duplications"
+            role="tabpanel"
+            aria-labelledby="tab-duplications"
             className={`absolute inset-0 flex flex-col lg:flex-row overflow-hidden transition-opacity duration-300 ease-out ${
               activeTab === 'duplications' ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
             }`}
